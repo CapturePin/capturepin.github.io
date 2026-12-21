@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SitePin: site photos to PDF report, on your phone</title>
+<meta name="description" content="Snap the defect, pin it on the plan, and get an A4 site report in one tap. 100% private: nothing leaves your phone. Pay once, no subscription.">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta property="og:title" content="SitePin">
+<meta property="og:description" content="Snap it, pin it on the plan, and your site report is done.">
+<meta property="og:image" content="assets/icon-512.png">
+<meta name="theme-color" content="#D84315">
+<style>
+  :root { --orange: #D84315; --orange-2: #E2582B; --orange-dark: #B8360F; --tint: #FBE9E4; --ink: #1F1F1F; --muted: #5F5F5F; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); line-height: 1.55; background: #fff; }
+  img, video { max-width: 100%; display: block; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--orange); }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); border-bottom: 1px solid #eee; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.25rem; }
+  .brand img { width: 36px; height: 36px; }
+  .btn-small { background: var(--orange); color: #fff; text-decoration: none; font-weight: 700; padding: 8px 16px; border-radius: 999px; font-size: .95rem; }
+
+  /* Hero */
+  .hero { background: linear-gradient(180deg, var(--orange-2), var(--orange-dark)); color: #fff; padding: 48px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .hero-icon { width: 88px; height: 88px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.1; margin: 18px 0 12px; }
+  .pitch { font-size: clamp(1.1rem, 3.4vw, 1.35rem); color: #FFE7DC; margin: 0 0 26px; max-width: 30em; }
+  .play-btn { display: inline-flex; align-items: center; gap: 12px; background: #111; color: #fff; text-decoration: none; padding: 12px 22px 12px 18px; border-radius: 12px; border: 1px solid #444; }
+  .play-btn svg { width: 28px; height: 28px; flex: none; }
+  .play-btn small { display: block; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+  .play-btn strong { display: block; font-size: 1.2rem; line-height: 1.1; }
+  .trial { margin: 14px 0 0; font-size: .95rem; color: #FFE7DC; }
+  .video-box { justify-self: center; width: 100%; max-width: 320px; }
+  .video-box video { width: 100%; aspect-ratio: 9 / 20; border-radius: 26px; background: #000; border: 8px solid #222; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .video-box p { text-align: center; font-size: .85rem; color: #FFE7DC; margin: 10px 0 0; }
+
+  /* Sections */
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(1.6rem, 4.6vw, 2.1rem); margin: 0 0 8px; text-align: center; }
+  .lead { text-align: center; color: var(--muted); margin: 0 auto 32px; max-width: 36em; }
+
+  /* Steps / screenshots */
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .shot { margin: 0; text-align: center; }
+  .shot img { border-radius: 18px; border: 1px solid #ddd; box-shadow: 0 6px 18px rgba(0,0,0,.08); width: 100%; height: auto; }
+  .shot figcaption { margin-top: 10px; font-weight: 700; }
+  .shot figcaption span { display: block; font-weight: 400; color: var(--muted); font-size: .92rem; }
+  .shot figcaption .num { display: inline-grid; font-weight: 700; color: #fff; font-size: .85rem; vertical-align: 1px; }
+  .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: #fff; font-size: .85rem; margin-right: 6px; }
+
+  /* Key points */
+  .points { background: var(--tint); }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .grid .card { flex: 1 1 280px; max-width: 330px; }
+  .card { background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .card .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--orange); display: grid; place-items: center; margin-bottom: 12px; }
+  .card .ic svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .card p { margin: 0; color: var(--muted); }
+
+  /* Who it's for */
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .who .card { border: 1px solid #eee; box-shadow: none; }
+
+  /* CTA + footer */
+  .cta { text-align: center; background: linear-gradient(180deg, var(--orange-2), var(--orange-dark)); color: #fff; }
+  .cta h2 { color: #fff; }
+  .cta p { color: #FFE7DC; margin: 0 0 24px; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+  @media (max-width: 820px) {
+    .hero { padding: 32px 0 44px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+    .hero-icon { margin: 0 auto; }
+    .pitch { margin-left: auto; margin-right: auto; }
+    .shots { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .who { grid-template-columns: 1fr; }
+    section { padding: 44px 0; }
+    footer .wrap { flex-direction: column; text-align: center; }
+    footer nav { justify-content: center; }
+  }
+  @media (max-width: 380px) { .shots { gap: 10px; } .shot figcaption span { font-size: .85rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon-192.png" alt="">SitePin</a>
+    <!-- PLAY STORE LINK: replace # with the Google Play listing URL when the app is live -->
+    <a class="btn-small" href="#get">Get the app</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <img class="hero-icon" src="assets/icon-512.png" alt="SitePin app icon" width="88" height="88">
+        <h1>SitePin</h1>
+        <p class="pitch">Snap the defect, pin it on the plan, and your A4 site report is done in one tap.</p>
+        <!-- PLAY STORE LINK: replace # with the Google Play listing URL when the app is live -->
+        <a class="play-btn" href="#" aria-label="Get it on Google Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.6v18.8c0 .5.5.8 1 .6l16-9.4c.4-.3.4-.9 0-1.2L5 2c-.5-.2-1 .1-1 .6z"/></svg>
+          <span><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+        <p class="trial">Try 20 photos free. Android only.</p>
+      </div>
+      <div class="video-box">
+        <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg">
+          <source src="assets/sitepin-demo.mp4" type="video/mp4">
+          Your browser can't play this video.
+        </video>
+        <p>90-second demo, sound on</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">From site walk to report without a laptop, a typist or an evening of copy and paste.</p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="assets/screen-1.jpg" alt="A wall crack photo with a red arrow drawn on it" loading="lazy" width="540" height="1200">
+          <figcaption><span class="num">1</span>Snap and mark<span>Take a photo or add one from your gallery, then circle or arrow the problem.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screen-2.jpg" alt="A pin placed in the living room on the floor plan" loading="lazy" width="540" height="1200">
+          <figcaption><span class="num">2</span>Pin it on the plan<span>Tap where it was taken on your floor plan or drawing.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screen-3.jpg" alt="Comment screen with URGENT tag selected" loading="lazy" width="540" height="1200">
+          <figcaption><span class="num">3</span>Tag and comment<span>Quick tags like URGENT, Rebar or Crack, plus a short note.</span></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screen-4.jpg" alt="Preview of the A4 PDF site report" loading="lazy" width="540" height="1200">
+          <figcaption><span class="num">4</span>One-tap report<span>An A4 PDF with urgent items first, a tag summary and a photo table.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="points">
+    <div class="wrap">
+      <h2>Why SitePin?</h2>
+      <p class="lead">Built for people who walk sites and units every day.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 6v5.5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+          <h3>100% private</h3>
+          <p>Nothing leaves your phone. No account, no cloud, no ads, no tracking.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h4"/></svg></div>
+          <h3>AI-friendly PDF reports</h3>
+          <p>Real, copyable text, so you can share the report or have an AI tool summarise it.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 3.5h16v17H4zM15 3.5v17"/><path d="m17 9.5 1.5-1.5M16.5 14l2-2"/></svg></div>
+          <h3>Room to write on the printout</h3>
+          <p>Every A4 report keeps a blank column at the side for your own comments and sign-offs.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.5"/></svg></div>
+          <h3>Saves manpower and hours</h3>
+          <p>The report builds itself from your photos, pins and tags. No one has to type it up afterwards.</p>
+        </div>
+        <div class="card">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg></div>
+          <h3>Pay once</h3>
+          <p>No subscription. Try 20 photos free, then unlock the app with a single purchase.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Who it's for</h2>
+      <p class="lead">Anyone who has to show what they saw, where they saw it.</p>
+      <div class="who">
+        <div class="card">
+          <h3>Construction bosses and site supervisors</h3>
+          <p>Defect walks, rebar checks before a pour and handover snags, all pinned on the drawing and ready to send to the team the same day.</p>
+        </div>
+        <div class="card">
+          <h3>Property agents</h3>
+          <p>Show-unit checks before a viewing: what's ready, what needs fixing, and exactly where in the unit, in one clean report.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="get">
+    <div class="wrap">
+      <h2>Try SitePin free</h2>
+      <p>Your first 20 photos are free. Pay once to keep going.</p>
+      <!-- PLAY STORE LINK: replace # with the Google Play listing URL when the app is live -->
+      <a class="play-btn" href="#" aria-label="Get it on Google Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 2.6v18.8c0 .5.5.8 1 .6l16-9.4c.4-.3.4-.9 0-1.2L5 2c-.5-.2-1 .1-1 .6z"/></svg>
+        <span><small>Get it on</small><strong>Google Play</strong></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon-64.png" alt="">SitePin</a>
+    <nav>
+      <a href="https://marcuzkoh.github.io/sitepin-privacy/">Privacy policy</a>
+      <a href="mailto:sitepin.app@gmail.com">sitepin.app@gmail.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
